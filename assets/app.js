@@ -80,5 +80,5 @@
       io.unobserve(el);
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  document.querySelectorAll('.reveal, .stats').forEach(function (el) { io.observe(el); });
+  document.querySelectorAll('.stats').forEach(function (el) { io.observe(el); });
 })();
