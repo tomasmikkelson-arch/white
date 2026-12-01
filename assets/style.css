@@ -57,15 +57,18 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; letter-sp
 /* ───────── шапка (як на «Мапі рекомендованих медіа») ───────── */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hdr-sentinel { position: absolute; top: 0; width: 1px; height: 1px; }
-.top { position: sticky; top: 0; z-index: 50; padding: 12px 12px 0; pointer-events: none; }
-.top__wrap { position: relative; max-width: 1256px; margin: 0 auto; pointer-events: auto; }
+.top { position: sticky; top: 0; z-index: 50; padding: 12px 0 0; pointer-events: none; }
+/* шапка тієї ж ширини, що й контент сторінки (.wrap) */
+.top__wrap { position: relative; width: min(1200px, calc(100% - 40px)); margin: 0 auto; pointer-events: auto; }
 .top__glass { display: none; }
 .hdr { position: relative; z-index: 1; display: flex; align-items: center; gap: 24px; min-height: 80px; padding: 14px 14px 14px 28px; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgb(24 15 42 / .05), 0 6px 20px -12px rgb(24 15 42 / .18); transition: background-color .26s var(--ease), box-shadow .26s var(--ease); }
+.top.is-stuck .nav__pill { background: #fff; }
+.top.is-stuck .nav__hov { background: #ebe9f3; box-shadow: none; }
 .top.is-stuck .hdr { background: rgb(255 255 255 / .97); box-shadow: 0 0 0 1px rgb(34 34 34 / .06), 0 10px 24px -14px rgb(24 15 42 / .25); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   html:not(.lowfx) .top.is-stuck .top__glass { display: block; position: absolute; inset: 0; z-index: 0; border-radius: 22px; pointer-events: none; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 1px rgb(34 34 34 / .06), 0 10px 24px -14px rgb(24 15 42 / .25); }
   html:not(.lowfx) .top.is-stuck .hdr { background: transparent; box-shadow: none; }
-  html:not(.lowfx) .top.is-stuck .nav__pill { background: rgb(235 233 243 / .8); }
+  html:not(.lowfx) .top.is-stuck .nav__pill { background: #fff; }
 }
 @media (prefers-reduced-transparency: reduce) { html .top.is-stuck .top__glass { display: none; } html .top.is-stuck .hdr { background: #fff; } }
 
@@ -79,8 +82,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; letter-sp
 .brand.is-wave svg .lg-1:nth-of-type(3), .brand:hover svg .lg-1:nth-of-type(3) { animation-delay: .18s; }
 @keyframes dot-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-22%); } 60% { transform: translateY(4%); } }
 .brand-row__sep { flex: none; width: 1px; height: 38px; background: rgb(34 34 34 / .14); }
-/* синій прапор ЄС тієї ж висоти, що й чорний квадрат ІМІ (у SVG прапора біла рамка ~3%) */
-.brand-row__eu { display: block; flex: none; height: 50.8px; width: auto; margin-block: -1.4px; }
+/* синій прапор ЄС тієї ж висоти, що й чорний квадрат ІМІ */
+.brand-row__eu { display: block; flex: none; height: 48px; width: auto; }
 
 .nav { margin-left: auto; }
 .nav__pill { position: relative; isolation: isolate; padding: 4px; border-radius: 999px; background: #ebe9f3; }
@@ -112,13 +115,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; letter-sp
 .mnav a[aria-current="true"] { background: #16151d; color: #fff; }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@media (max-width: 1023px) { :root { --hdr-h: 84px; } .nav { display: none; } .hdr__menu { display: inline-grid; } .hdr { min-height: 72px; padding: 12px 12px 12px 20px; } .brand svg { height: 40px; } .brand-row__eu { height: 42.4px; margin-block: -1.2px; } }
+@media (max-width: 1023px) { :root { --hdr-h: 84px; } .nav { display: none; } .hdr__menu { display: inline-grid; } .hdr { min-height: 72px; padding: 12px 12px 12px 20px; } .brand svg { height: 40px; } .brand-row__eu { height: 40px; } }
 @media (max-width: 520px) {
   /* логотипи зменшуються разом з екраном і не заходять під кнопку меню */
   .hdr { padding-left: 14px; gap: 10px; }
   .brand-row { --lh: min(30px, calc((100vw - 140px) / 8.5)); gap: 10px; }
   .brand svg { height: var(--lh); }
-  .brand-row__eu { height: calc(var(--lh) * 200.28 / 189.07); margin-block: calc(var(--lh) * -.03); }
+  .brand-row__eu { height: var(--lh); }
   .brand-row__sep { height: calc(var(--lh) * .8); }
 }
 @media (prefers-reduced-motion: reduce) { .brand svg .lg-1 { animation: none !important; } }
@@ -328,6 +331,7 @@ a.tile:hover .tile__ico--first { background: var(--ink); color: var(--yellow); }
 }
 @media (max-width: 640px) {
   :root { --header: 84px; }
+  .top__wrap { width: calc(100% - 32px); }
   .wrap { width: calc(100% - 32px); }
   .hero { padding: calc(48px + var(--hdr-h)) 0 32px; }
   /* заголовок під ширину телефона: «і відповідальних» з нерозривним пробілом має влізти в рядок навіть зі збільшеним системним шрифтом */
