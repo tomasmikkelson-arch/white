@@ -33,7 +33,8 @@
   /* У Overpass цифри й великі літери сидять трохи вище центру рядка.
      Цей зсув опускає текст, щоб він стояв точно по центру іконки та плашки. */
   --nudge: .09em;
-  --header: 104px;
+  --header: 92px;
+  --hdr-h: 92px;
 }
 
 * { box-sizing: border-box; }
@@ -53,27 +54,78 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; letter-sp
 /* текст поруч з іконкою — оптично по центру */
 .t { display: inline-block; transform: translateY(var(--nudge)); }
 
-/* ───────── шапка ───────── */
-.topbar { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); transition: box-shadow .25s; }
-.topbar.is-scrolled { box-shadow: 0 10px 30px -22px rgba(20,28,80,.55); }
-.topbar__in { display: flex; align-items: center; gap: 24px; height: var(--header); }
-/* логотипи ІМІ та ЄС однакової висоти: чорний квадрат ІМІ = синій прапор ЄС.
-   У SVG прапора є біла рамка (~3% зверху й знизу), тому сам файл трохи вищий і з від'ємним відступом. */
-.brand-row { --logo-h: 52px; display: flex; align-items: center; gap: 24px; flex-wrap: nowrap; min-width: 0; }
-.brand { display: block; flex: 0 0 auto; text-decoration: none; }
-.logo-imi { height: var(--logo-h); width: auto; display: block; }
-.logo-eu { height: calc(var(--logo-h) * 200.28 / 189.07); margin-block: calc(var(--logo-h) * -0.03); width: auto; display: block; flex: 0 0 auto; }
-.brand__sep { flex: 0 0 1px; width: 1px; height: calc(var(--logo-h) * .8); background: var(--line); }
+/* ───────── шапка (як на «Мапі рекомендованих медіа») ───────── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hdr-sentinel { position: absolute; top: 0; width: 1px; height: 1px; }
+.top { position: sticky; top: 0; z-index: 50; padding: 12px 12px 0; pointer-events: none; }
+.top__wrap { position: relative; max-width: 1256px; margin: 0 auto; pointer-events: auto; }
+.top__glass { display: none; }
+.hdr { position: relative; z-index: 1; display: flex; align-items: center; gap: 24px; min-height: 80px; padding: 14px 14px 14px 28px; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgb(24 15 42 / .05), 0 6px 20px -12px rgb(24 15 42 / .18); transition: background-color .26s var(--ease), box-shadow .26s var(--ease); }
+.top.is-stuck .hdr { background: rgb(255 255 255 / .97); box-shadow: 0 0 0 1px rgb(34 34 34 / .06), 0 10px 24px -14px rgb(24 15 42 / .25); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html:not(.lowfx) .top.is-stuck .top__glass { display: block; position: absolute; inset: 0; z-index: 0; border-radius: 22px; pointer-events: none; background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 1px rgb(34 34 34 / .06), 0 10px 24px -14px rgb(24 15 42 / .25); }
+  html:not(.lowfx) .top.is-stuck .hdr { background: transparent; box-shadow: none; }
+  html:not(.lowfx) .top.is-stuck .nav__pill { background: rgb(235 233 243 / .8); }
+}
+@media (prefers-reduced-transparency: reduce) { html .top.is-stuck .top__glass { display: none; } html .top.is-stuck .hdr { background: #fff; } }
 
-.topnav { position: relative; margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); }
-.topnav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 99px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink-2); transition: color .25s; }
-.topnav a span { transform: translateY(var(--nudge)); }
-.topnav a:hover, .topnav a.is-active { color: var(--blue-ink); }
-.topnav__pill { position: absolute; z-index: 0; top: 4px; left: 0; height: 44px; width: 0; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(20,28,80,.08), 0 6px 16px -8px rgba(40,60,200,.45); opacity: 0; transition: transform .35s var(--ease), width .35s var(--ease), opacity .2s; }
-.topnav__pill.is-on { opacity: 1; }
+.brand-row { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.brand { display: block; flex: none; border-radius: 12px; text-decoration: none; }
+.brand svg { display: block; height: 48px; width: auto; }
+.lg-1 { fill: #405bff; } .lg-2 { fill: #fff; } .lg-3 { fill: #222; }
+.brand svg .lg-1 { transform-box: fill-box; transform-origin: 50% 50%; }
+.brand.is-wave svg .lg-1, .brand:hover svg .lg-1 { animation: dot-hop .7s cubic-bezier(.3, 1.4, .5, 1); }
+.brand.is-wave svg .lg-1:nth-of-type(2), .brand:hover svg .lg-1:nth-of-type(2) { animation-delay: .09s; }
+.brand.is-wave svg .lg-1:nth-of-type(3), .brand:hover svg .lg-1:nth-of-type(3) { animation-delay: .18s; }
+@keyframes dot-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-22%); } 60% { transform: translateY(4%); } }
+.brand-row__sep { flex: none; width: 1px; height: 38px; background: rgb(34 34 34 / .14); }
+/* синій прапор ЄС тієї ж висоти, що й чорний квадрат ІМІ (у SVG прапора біла рамка ~3%) */
+.brand-row__eu { display: block; flex: none; height: 50.8px; width: auto; margin-block: -1.4px; }
+
+.nav { margin-left: auto; }
+.nav__pill { position: relative; isolation: isolate; padding: 4px; border-radius: 999px; background: #ebe9f3; }
+.nav ul { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.nav__link { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; padding-top: calc(var(--nudge) * 2); border-radius: 999px; font-size: 15px; font-weight: 600; color: #4a4858; text-decoration: none; white-space: nowrap; transition: color .3s; }
+.nav__link:hover { color: #16151d; }
+.nav__link[aria-current="true"] { color: #fff; }
+.nav__pill:not(.has-ind) .nav__link[aria-current="true"] { background: #16151d; }
+.nav__ind, .nav__hov { position: absolute; top: 4px; left: 0; height: calc(100% - 8px); width: var(--ind-w, 0); border-radius: 999px; transform: translateX(var(--ind-x, 0)); pointer-events: none; z-index: 0; opacity: 0; }
+.nav__hov { width: var(--hov-w, 0); transform: translateX(var(--hov-x, 0)); background: #fff; box-shadow: 0 1px 2px rgb(24 15 42 / .08); }
+.nav__ind { background: #16151d; box-shadow: 0 6px 14px -8px rgb(24 15 42 / .6); }
+.nav__pill.has-ind .nav__ind, .nav__pill.has-hov .nav__hov { opacity: 1; }
+.nav__pill.is-live .nav__ind { transition: transform .45s cubic-bezier(.3, 1.25, .45, 1), width .45s cubic-bezier(.3, 1.25, .45, 1), opacity .2s; }
+.nav__pill.is-live .nav__hov { transition: transform .3s cubic-bezier(.25, 1, .5, 1), width .3s cubic-bezier(.25, 1, .5, 1), opacity .2s; }
+
+.round { display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #ebe9f3; color: #16151d; cursor: pointer; transition: background-color .16s, transform .26s cubic-bezier(.3, 1.25, .45, 1); }
+.round:hover { background: #e2dfee; }
+.round:active { transform: scale(.94); }
+.hdr__menu { display: none; margin-left: auto; }
+.hdr__ico { display: grid; }
+.hdr__ico svg { width: 20px; height: 20px; }
+.hdr__ico--close, .hdr__menu[aria-expanded="true"] .hdr__ico--open { display: none; }
+.hdr__menu[aria-expanded="true"] .hdr__ico--close { display: grid; }
+.mnav { position: absolute; z-index: 2; top: calc(100% + 8px); left: 0; right: 0; padding: 8px; border-radius: 24px; background: #fff; box-shadow: 0 30px 80px -20px rgb(24 15 42 / .35); animation: drop-in .32s cubic-bezier(.3, 1.25, .45, 1); }
+.mnav[hidden] { display: none; }
+.mnav ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.mnav a { display: flex; align-items: center; height: 56px; padding: 0 18px; border-radius: 16px; font-size: 18px; font-weight: 600; color: #16151d; text-decoration: none; animation: rise .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+.mnav a:hover { background: #ebe9f3; }
+.mnav a[aria-current="true"] { background: #16151d; color: #fff; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 1023px) { :root { --hdr-h: 84px; } .nav { display: none; } .hdr__menu { display: inline-grid; } .hdr { min-height: 72px; padding: 12px 12px 12px 20px; } .brand svg { height: 40px; } .brand-row__eu { height: 42.4px; margin-block: -1.2px; } }
+@media (max-width: 520px) {
+  /* логотипи зменшуються разом з екраном і не заходять під кнопку меню */
+  .hdr { padding-left: 14px; gap: 10px; }
+  .brand-row { --lh: min(30px, calc((100vw - 140px) / 8.5)); gap: 10px; }
+  .brand svg { height: var(--lh); }
+  .brand-row__eu { height: calc(var(--lh) * 200.28 / 189.07); margin-block: calc(var(--lh) * -.03); }
+  .brand-row__sep { height: calc(var(--lh) * .8); }
+}
+@media (prefers-reduced-motion: reduce) { .brand svg .lg-1 { animation: none !important; } }
 
 /* ───────── перший екран ───────── */
-.hero { position: relative; overflow: hidden; background: var(--blue); color: #fff; padding: 80px 0 48px; isolation: isolate; }
+/* синій перший екран заходить під плаваючу шапку */
+.hero { position: relative; overflow: hidden; background: var(--blue); color: #fff; margin-top: calc(-1 * var(--hdr-h)); padding: calc(80px + var(--hdr-h)) 0 48px; isolation: isolate; }
 .hero__grid { position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
   background-size: 120px 120px; background-position: center top;
@@ -261,9 +313,7 @@ a.tile:hover .tile__ico--first { background: var(--ink); color: var(--yellow); }
   .steps { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
-  :root { --header: 80px; }
-  .brand-row { --logo-h: 44px; }
-  .topnav { display: none; }
+  :root { --header: 84px; }
   .featured { grid-template-columns: 1fr; }
   .featured__side { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
   /* на планшеті й телефоні обкладинки показуємо повністю, без обрізання */
@@ -277,11 +327,9 @@ a.tile:hover .tile__ico--first { background: var(--ink); color: var(--yellow); }
   .footer__links { align-items: flex-start; }
 }
 @media (max-width: 640px) {
-  :root { --header: 72px; }
-  .brand-row { --logo-h: min(38px, calc((100vw - 64px) / 8.5)); gap: clamp(8px, 3vw, 16px); }
+  :root { --header: 84px; }
   .wrap { width: calc(100% - 32px); }
-  .topbar__in { gap: 16px; }
-  .hero { padding: 48px 0 32px; }
+  .hero { padding: calc(48px + var(--hdr-h)) 0 32px; }
   /* заголовок під ширину телефона: «і відповідальних» з нерозривним пробілом має влізти в рядок навіть зі збільшеним системним шрифтом */
   .hero h1 { font-size: clamp(28px, 8.8vw, 40px); }
   .tip { display: none; }

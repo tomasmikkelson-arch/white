@@ -2,49 +2,65 @@
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ── шапка: тінь після прокрутки
-  var bar = document.querySelector('.topbar');
-  var onScroll = function () { bar.classList.toggle('is-scrolled', window.scrollY > 8); };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // ── шапка: скло після прокрутки (як на «Мапі рекомендованих медіа»)
+  var top = document.querySelector('.top');
+  var sentinel = document.querySelector('.hdr-sentinel');
+  if (top && sentinel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) { top.classList.toggle('is-stuck', !e[0].isIntersecting); }).observe(sentinel);
+  }
 
-  // ── меню: біла «пігулка» їде під пункт, на який навели, і стоїть під активним розділом
-  var nav = document.querySelector('.topnav');
-  var pill = nav && nav.querySelector('.topnav__pill');
-  var links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a')) : [];
-  var active = null;
-  function moveTo(a) {
+  // ── точки логотипа ІМІ підстрибують один раз при завантаженні
+  var brand = document.querySelector('.brand');
+  if (brand && !reduce) { brand.classList.add('is-wave'); setTimeout(function () { brand.classList.remove('is-wave'); }, 1100); }
+
+  // ── меню: темна «пігулка» стоїть під активним розділом, світла їде за курсором
+  var pill = document.querySelector('.nav__pill');
+  var links = pill ? Array.prototype.slice.call(pill.querySelectorAll('.nav__link')) : [];
+  var mlinks = Array.prototype.slice.call(document.querySelectorAll('.mnav a'));
+  function place(cls, a) {
     if (!pill) return;
-    if (!a) { pill.classList.remove('is-on'); return; }
-    pill.style.width = a.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
-    pill.classList.add('is-on');
+    if (!a) { pill.classList.remove(cls === 'ind' ? 'has-ind' : 'has-hov'); return; }
+    pill.style.setProperty('--' + cls + '-x', a.offsetLeft + 'px');
+    pill.style.setProperty('--' + cls + '-w', a.offsetWidth + 'px');
+    pill.classList.add(cls === 'ind' ? 'has-ind' : 'has-hov');
   }
-  links.forEach(function (a) {
-    a.addEventListener('mouseenter', function () { moveTo(a); });
-    a.addEventListener('focus', function () { moveTo(a); });
-  });
-  if (nav) nav.addEventListener('mouseleave', function () { moveTo(active); });
+  links.forEach(function (a) { a.addEventListener('pointerenter', function () { place('hov', a); }); });
+  if (pill) pill.addEventListener('pointerleave', function () { place('hov', null); });
 
+  var active = null;
   var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
-  var ticking = false;
   function spy() {
-    ticking = false;
-    var pick = null;
-    sections.forEach(function (s, i) {
-      if (s && s.getBoundingClientRect().top < window.innerHeight * 0.45) pick = links[i];
-    });
-    if (pick !== active) {
-      links.forEach(function (a) { a.classList.toggle('is-active', a === pick); });
-      active = pick;
-      if (!nav.matches(':hover')) moveTo(active);
-    }
+    var idx = -1;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.45) idx = i; });
+    var pick = idx >= 0 ? links[idx] : null;
+    if (pick === active) return;
+    active = pick;
+    links.forEach(function (a, i) { if (i === idx) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    mlinks.forEach(function (a, i) { if (i === idx) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    place('ind', active);
   }
+  var ticking = false;
   if (links.length) {
     spy();
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+    requestAnimationFrame(function () { pill.classList.add('is-live'); });
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); } }, { passive: true });
+    window.addEventListener('resize', function () { place('ind', active); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place('ind', active); });
   }
-  window.addEventListener('resize', function () { moveTo(active); });
+
+  // ── мобільне меню
+  var btn = document.querySelector('.hdr__menu');
+  var mnav = document.getElementById('mobile-nav');
+  function setOpen(v) {
+    if (!btn || !mnav) return;
+    btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+    btn.querySelector('.sr-only').textContent = v ? 'Закрити меню' : 'Відкрити меню';
+    mnav.hidden = !v;
+  }
+  if (btn) btn.addEventListener('click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
+  mlinks.forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', function (e) { if (mnav && !mnav.hidden && !e.target.closest('.top')) setOpen(false); });
 
   if (!('IntersectionObserver' in window) || reduce) return;
   root.classList.add('js');
